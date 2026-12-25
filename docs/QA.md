@@ -42,7 +42,7 @@ Start to menu: 0.3 s normal, 0.8 s at 4x, 1.2 s at 6x. Memory: 4.2 MB at the sta
 
 ## Not tested, or open
 1. Real Android phones, from a cheap one to a new one: speed, touch, vibration, back button, heat.
-2. The APK: the workflow has never run.
+2. The APK on a real phone. It was tried in two emulators only, see "Android emulator" below.
 3. Safari, iPhone and iPad. The iOS project was created but never built.
 4. Sound has been measured, not listened to by a person.
 5. Difficulty and fun were judged by computer players and by eye. No person has played it yet.
@@ -80,3 +80,36 @@ Tested at https://ariful1slamarif.github.io/ekul-okul/ in Playwright Chromium, 3
 | Offline, then reload | Menu opens, a level starts | Both worked |
 | Errors and outside requests | None | None |
 | Repository when signed out | Opens | Repository, README and pictures open |
+
+## Android emulator, 25 December 2026
+APK from GitHub Actions run 51786589913 (5.7 MB, SHA-256 `981ad924...b39529`), tried by `tools/android-check.py` in run 51788099444. **An emulator says nothing about speed, sound, vibration, heat or how touch feels.**
+
+| Emulator | Result |
+|---|---|
+| Android 16 (API 36), WebView 133 | 24 of 24 passed: install, first start, all 7 menu pages and Back, level 1-1 won with a finger drag, home and return, killed and reopened with progress, airplane mode, turned sideways, largest system text, same APK installed again, Back leaves the app, no crash or script error |
+| Android 11 (API 30), WebView 83 | 2 of 2 passed: installs, and explains that the phone needs an update. The game itself cannot run there |
+
+| Found | Problem | Fix |
+|---|---|---|
+| WebView 83 | Blank screen | A message in English and Bangla. The app asks for WebView 99 or newer; versions between 83 and 133 were not tried |
+| Largest system text | Lesson text cut off, menu labels overlapped | The app ignores system text larger than normal. People who need larger text do not get it |
+| Screenshots | White bars above and below the dark game | Dark bars with light icons |
+| Screenshots | Empty box after losing a level with a lesson | Box hidden, with a browser test |
+
+Several emulator runs failed because of mistakes in the check script (wrong positions, wrong words). Those were corrected in the script.
+
+**Open:** every GitHub build is signed with a new key: three builds, three fingerprints. A newer APK cannot be installed over an older one.
+
+## Real phone: not done yet
+| Test | Result |
+|---|---|
+| Install by hand, first start | |
+| Drag and tap with a finger | |
+| Vibration | |
+| Sound and music on the phone speaker | |
+| Back button and back gesture | |
+| Close from recent apps, reopen: progress is there | |
+| Airplane mode | |
+| Turning the phone, notch, navigation bar | |
+| 20 minutes of play: heat, slowdown | |
+| Frame times during a flood (target 60 FPS) | |

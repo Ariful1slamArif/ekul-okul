@@ -56,7 +56,7 @@ TypeScript, Canvas 2D and Vite, with no game engine and no runtime libraries exc
 Design, research and test reports: [docs/GDD.md](docs/GDD.md), [docs/RESEARCH.md](docs/RESEARCH.md), [docs/QA.md](docs/QA.md), [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
 ## Known limits
-- Not yet tested on a real phone, or in Safari. See [docs/QA.md](docs/QA.md) for what was tested and how.
+- The Android app was tried in emulators, not yet on a real phone. Safari is not tested. The app needs Android 8 and an up-to-date Android System WebView (99 or newer). See [docs/QA.md](docs/QA.md) for what was tested and how.
 - Difficulty was tuned with computer players, not yet with people.
 - Progress stays on one device. There is no cloud save.
 
