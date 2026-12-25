@@ -1,0 +1,27 @@
+name: Android test build
+# Makes a debug-signed APK that can be installed by hand. It is a test build, not a store build.
+on:
+  workflow_dispatch:
+  push: { tags: ['v*'] }
+permissions: { contents: write }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run android:sync
+      - name: Install the Android platform the project asks for
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "platform-tools" > /dev/null || true
+      - run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        working-directory: android
+      - run: mv android/app/build/outputs/apk/debug/app-debug.apk ekul-okul-test.apk
+      - uses: actions/upload-artifact@v7
+        with: { name: ekul-okul-test-apk, path: ekul-okul-test.apk }
+      - if: startsWith(github.ref, 'refs/tags/')
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release upload "$GITHUB_REF_NAME" ekul-okul-test.apk --clobber || gh release create "$GITHUB_REF_NAME" ekul-okul-test.apk --generate-notes
