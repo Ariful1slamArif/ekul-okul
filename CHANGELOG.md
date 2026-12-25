@@ -1,0 +1,10 @@
+# Changelog
+
+## 1.0.0 (not yet released)
+- 30 campaign levels on five rivers, each with a stored three-star solution that the tests replay.
+- Endless mode with ten boons, and a daily river that is the same for everyone.
+- English and Bangla, with Bangla digits.
+- Hints, undo, going back one year, keyboard play, less-motion mode.
+- Saving with two copies, checksum and recovery. Works offline after the first visit.
+- Android and iOS projects made with Capacitor 9.
+- Same line endings on Windows and Linux; the media script no longer needs `/tmp`.
