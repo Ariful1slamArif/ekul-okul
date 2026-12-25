@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ekul Okul</string>
+    <string name="title_activity_main">Ekul Okul</string>
+    <string name="package_name">io.github.ariful1slamarif.ekulokul</string>
+    <string name="custom_url_scheme">io.github.ariful1slamarif.ekulokul</string>
+</resources>
