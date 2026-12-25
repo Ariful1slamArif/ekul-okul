@@ -67,3 +67,4 @@ Changed: `tools/make-media.ts` used `/tmp`, now the system's temporary folder (t
 Fixed after playing, with browser tests:
 1. After the last flood of a level or run, the line behind the result window still warned about a flood that would not come. It is empty now.
 2. "1 rice in 1 floods" is now "1 rice in 1 flood", also in the numbers and the best run.
+3. The first run of the web workflow was refused: `${{ github.ref }}` needed quotes inside `{ }`.
