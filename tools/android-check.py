@@ -114,7 +114,7 @@ tap('Start'); find('Let the flood come'); sh('input tap 967 1804'); time.sleep(1
 find('No hands left', 10); key('KEYCODE_HOME'); time.sleep(2)
 done = adb('install', '-r', APK); start(); note = f'version {before} to {version()}'
 check('updated to this build: progress is there', 'Success' in done and tap('Continue') and bool(find('No hands left', 15)), note if 'Success' in done else done[-160:])
-find('Continue'); key('KEYCODE_BACK'); time.sleep(2)
+sh(f'am force-stop {PKG}'); start(); find('Continue'); key('KEYCODE_BACK'); time.sleep(2)
 check('Back on the menu leaves the app', PKG not in sh('dumpsys activity activities | grep -E "topResumed"'))
 log = adb('logcat', '-d'); (OUT / 'logcat.txt').write_text(log, encoding='utf8')
 crash = [l for l in log.splitlines() if 'FATAL EXCEPTION' in l or f'ANR in {PKG}' in l]
