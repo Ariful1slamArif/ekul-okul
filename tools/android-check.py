@@ -1,5 +1,5 @@
 """Installs the test APK in a running Android emulator and uses it like a player: menus, a level, killing the app, no network, turning, large text.
-Usage: python3 tools/android-check.py ekul-okul-test.apk out/ [apk-of-another-build]      (needs adb and one device)
+Usage: python3 tools/android-check.py ekul-okul-test.apk out/ [apk-of-an-earlier-build]      (needs adb and one device)
 An emulator says nothing about speed, touch feel, vibration or heat on a real phone."""
 import re, subprocess, sys, time
 from pathlib import Path
@@ -107,8 +107,13 @@ check('largest system text: level usable', bool(find('Let the flood come', 15)))
 sh(f'am force-stop {PKG}'); start(); find('Continue', 40); shot('9-large-text-menu')
 sh('settings put system font_scale 1.0')
 
-done = adb('install', '-r', OTHER); start()
-check('another build installed over this one: progress is there', 'Success' in done and bool(find('Continue', 40)), done[-160:])
+version = lambda: (re.findall(r'versionCode=(\d+)', sh(f'dumpsys package {PKG}')) or ['?'])[0]
+adb('uninstall', PKG)
+check('an earlier build installs', 'Success' in adb('install', OTHER)); before = version(); start()
+tap('Start'); find('Let the flood come'); sh('input tap 967 1804'); time.sleep(1); sh('input swipe 549 1122 549 1408 900')
+find('No hands left', 10); key('KEYCODE_HOME'); time.sleep(2)
+done = adb('install', '-r', APK); start(); note = f'version {before} to {version()}'
+check('updated to this build: progress is there', 'Success' in done and tap('Continue') and bool(find('No hands left', 15)), note if 'Success' in done else done[-160:])
 find('Continue'); key('KEYCODE_BACK'); time.sleep(2)
 check('Back on the menu leaves the app', PKG not in sh('dumpsys activity activities | grep -E "topResumed"'))
 log = adb('logcat', '-d'); (OUT / 'logcat.txt').write_text(log, encoding='utf8')
