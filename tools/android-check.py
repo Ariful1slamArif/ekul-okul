@@ -27,7 +27,10 @@ def nodes():
 def find(text, wait=25):
     end = time.time() + wait
     while True:
-        for n in nodes():
+        seen = nodes()
+        for n in seen:  # the button itself before a sentence that contains its words
+            if text.lower() == n[0].lower(): return n
+        for n in seen:
             if text.lower() in n[0].lower(): return n
         if time.time() > end: return None
         time.sleep(1)
@@ -75,7 +78,8 @@ tap('Start'); check('first level opens', bool(find('Let the flood come'))); shot
 # places on a 1080 by 2400 screen: the arrow beside the lesson, then the house in danger and a safe plot
 sh('input tap 967 1804'); time.sleep(1); sh('input swipe 549 1122 549 1408 900'); time.sleep(1)
 check('house dragged to safety with a finger', bool(find('Safe.', 8))); shot('3-moved')
-tap('Let the flood come'); time.sleep(9)
+tap('Let the flood come')
+check('first flood passes, year 2 begins', bool(find('One bank broke', 30)))
 tap('Let the flood come')
 check('level 1-1 is won', bool(find('Next level', 30))); shot('4-win')
 tap('Next level'); check('level 1-2 opens', bool(find('Save the school')))
