@@ -98,7 +98,7 @@ APK from GitHub Actions run 51786589913 (5.7 MB, SHA-256 `981ad924...b39529`), t
 
 Several emulator runs failed because of mistakes in the check script (wrong positions, wrong words). Those were corrected in the script.
 
-**Open:** every GitHub build is signed with a new key: three builds, three fingerprints. A newer APK cannot be installed over an older one.
+**Signing key, fixed.** Every GitHub build used to be signed with a new key, so a newer APK could not be installed over an older one. Now one permanent key signs them all, the build stops if the key is wrong, and the version number rises with every build. Tested with build 51792117664 in emulator run 51792350966 (25 of 25 on Android 16, 2 of 2 on Android 11): version 1 was updated to version 6 in the middle of a level, and the progress was still there. Builds from before the permanent key must be removed first.
 
 ## Real phone: not done yet
 | Test | Result |

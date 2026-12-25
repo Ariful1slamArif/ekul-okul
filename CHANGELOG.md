@@ -10,3 +10,4 @@
 - No warning about a next flood after a level or run is over. Correct singular for one flood.
 - Same line endings on Windows and Linux; the media script no longer needs `/tmp`.
 - Android: a message instead of a blank screen on phones that are too old, dark system bars, fixed text size.
+- Android: one permanent signing key and rising version numbers, so updates keep the progress.

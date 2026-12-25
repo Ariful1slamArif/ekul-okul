@@ -20,10 +20,10 @@ Read on Google's own pages on 25 December 2026: [overview](https://developer.and
 - **Full account:** US$25 once, with an identity check, no device limit.
 - An account registers the package name `io.github.ariful1slamarif.ekulokul` and the fingerprint of the **signing key**, so the key has to stay the same.
 
-**Open:** test builds are signed with a new key on every GitHub run (two builds had two different fingerprints). A newer APK then cannot be installed over an older one, and removing the old one deletes the progress.
+**Signing key:** made on 25 December 2026 and kept outside the repository. GitHub signs with it through the secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`. SHA-256 fingerprint: `52:11:91:58:6A:6F:15:8E:4D:A0:0F:37:6E:52:D7:25:16:65:4D:48:86:BE:92:5F:C8:DE:B0:13:D2:29:26:11`.
 
 ## Before the first store release
-1. Make a release key and keep two copies outside the repository. Losing it means losing the app.
+1. Keep two copies of the signing key outside the repository. Losing it means losing the app.
 2. Build an app bundle: `cd android`, then `./gradlew bundleRelease`.
 3. Store pictures are in `docs/store` and `docs/screenshots` (1080 by 1920).
 4. Privacy policy: `https://ariful1slamarif.github.io/ekul-okul/privacy.html`. Data safety form: no data collected, no data shared.
