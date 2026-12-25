@@ -52,23 +52,29 @@ def start():
     m = re.search(r'TotalTime: (\d+)', out)
     return m.group(1) + ' ms' if m else out
 
-print('Android', sh('getprop ro.build.version.release'), 'API', sh('getprop ro.build.version.sdk'), '| WebView', re.findall(r'versionName=(\S+)', sh('dumpsys package com.google.android.webview'))[:1], '|', sh('wm size'), flush=True)
+webview = (re.findall(r'versionName=(\S+)', sh('dumpsys package com.google.android.webview')) or ['?'])[0]
+print('Android', sh('getprop ro.build.version.release'), 'API', sh('getprop ro.build.version.sdk'), '| WebView', webview, '|', sh('wm size'), flush=True)
 sh('settings put secure show_ime_with_hard_keyboard 0')
 adb('uninstall', PKG)
 check('installs', 'Success' in adb('install', '-r', APK))
 adb('logcat', '-c')
 t = start()
+if webview.split('.')[0].isdigit() and int(webview.split('.')[0]) < 99:
+    check('old WebView: a message in both languages instead of a blank screen', bool(find('Android System WebView', 40)) and bool(find('পুরোনো', 5))); shot('old-webview')
+    print('RESULT:', 'all passed' if not failed else failed); sys.exit(1 if failed else 0)
 check('first start shows the menu', bool(find('Start', 60)), t); shot('1-menu')
 
-for page in ['Rivers', 'Endless', 'Daily river', 'Awards', 'Numbers', 'How to play', 'Settings']:
-    ok = tap(page); shot('page-' + page.split()[0].lower())
-    left = find('Start', 2) is None
+PAGES = {'Rivers': 'Teesta', 'Endless': 'Start a new river', 'Daily river': 'Play today', 'Awards': 'First monsoon', 'Numbers': 'Levels won', 'How to play': 'Straight water hits', 'Settings': 'Erase all progress'}
+for page, inside in PAGES.items():
+    ok = tap(page) and bool(find(inside, 10)); time.sleep(0.5); shot('page-' + page.split()[0].lower())
     key('KEYCODE_BACK')
-    check(f'{page} opens, and Back returns to the menu', ok and left and bool(find('Start', 8)))
+    time.sleep(1)
+    check(f'{page} opens, and Back returns to the menu', ok and find(inside, 0) is None and bool(find('Start', 8)))
 
 tap('Start'); check('first level opens', bool(find('Let the flood come'))); shot('2-level')
-key('KEYCODE_DPAD_DOWN', 'KEYCODE_DPAD_DOWN', 'KEYCODE_ENTER', 'KEYCODE_DPAD_DOWN', 'KEYCODE_DPAD_DOWN', 'KEYCODE_ENTER')
-check('house moved to safety', bool(find('Safe.', 8))); shot('3-moved')
+# places on a 1080 by 2400 screen: the arrow beside the lesson, then the house in danger and a safe plot
+sh('input tap 967 1737'); time.sleep(1); sh('input swipe 549 1053 549 1337 900'); time.sleep(1)
+check('house dragged to safety with a finger', bool(find('Safe.', 8))); shot('3-moved')
 tap('Let the flood come'); time.sleep(9)
 tap('Let the flood come')
 check('level 1-1 is won', bool(find('Next level', 30))); shot('4-win')
