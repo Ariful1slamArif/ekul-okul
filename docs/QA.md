@@ -68,3 +68,15 @@ Fixed after playing, with browser tests:
 1. After the last flood of a level or run, the line behind the result window still warned about a flood that would not come. It is empty now.
 2. "1 rice in 1 floods" is now "1 rice in 1 flood", also in the numbers and the best run.
 3. The first run of the web workflow was refused: `${{ github.ref }}` needed quotes inside `{ }`.
+
+## Live website, 25 December 2026
+Tested at https://ariful1slamarif.github.io/ekul-okul/ in Playwright Chromium, 390 by 844. GitHub Actions passed before publishing: 127 unit tests and 40 browser tests.
+
+| Test | Expected | Actual |
+|---|---|---|
+| Landing page | Pictures, clip and links load | No broken pictures, clip plays, "Play now" opens the game, privacy page opens |
+| Level 1-1 with a real drag | Three stars | Three stars |
+| Reload | Progress is there | "Continue 1-2" |
+| Offline, then reload | Menu opens, a level starts | Both worked |
+| Errors and outside requests | None | None |
+| Repository when signed out | Opens | Repository, README and pictures open |

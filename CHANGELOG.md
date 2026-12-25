@@ -7,4 +7,5 @@
 - Hints, undo, going back one year, keyboard play, less-motion mode.
 - Saving with two copies, checksum and recovery. Works offline after the first visit.
 - Android and iOS projects made with Capacitor 9.
+- No warning about a next flood after a level or run is over. Correct singular for one flood.
 - Same line endings on Windows and Linux; the media script no longer needs `/tmp`.
