@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (not yet released)
+## 1.0.0 (25 December 2026)
 - 30 campaign levels on five rivers, each with a stored three-star solution that the tests replay.
 - Endless mode with ten boons, and a daily river that is the same for everyone.
 - English and Bangla, with Bangla digits.

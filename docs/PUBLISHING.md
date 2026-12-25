@@ -4,7 +4,7 @@ Checked on 25 December 2026. Prices and rules change, so check the official page
 | Way | Cost | State |
 |---|---|---|
 | **Web**, GitHub Pages | Free for public repositories | Live since 25 December 2026. Every push to `main` is tested, then published by `.github/workflows/web.yml` |
-| **Android test build**, APK from GitHub Releases | Free | `.github/workflows/android.yml` builds it, `.github/workflows/android-emulator.yml` tries it in an emulator. Not released yet |
+| **Android test build**, APK from GitHub Releases | Free | `.github/workflows/android.yml` builds it, `.github/workflows/android-emulator.yml` tries it in an emulator. Released as [v1.0.0](https://github.com/Ariful1slamArif/ekul-okul/releases/tag/v1.0.0) |
 | **Google Play** | US$25 once ([Google](https://support.google.com/googleplay/android-developer/answer/6112435?hl=en)), and new personal accounts need 12 testers for 14 days in a row first | Not started |
 | **iPhone, web version** | Free: open the site in Safari, Share, Add to Home Screen | The site is live; not tested in Safari |
 | **iPhone, own device** | Free Apple ID and a Mac; the app stops after a short time and must be installed again | Project ready, not built |

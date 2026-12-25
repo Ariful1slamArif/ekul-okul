@@ -42,7 +42,7 @@ Start to menu: 0.3 s normal, 0.8 s at 4x, 1.2 s at 6x. Memory: 4.2 MB at the sta
 
 ## Not tested, or open
 1. Real Android phones, from a cheap one to a new one: speed, touch, vibration, back button, heat.
-2. The APK on a real phone. It was tried in two emulators only, see "Android emulator" below.
+2. More real phones, above all a cheap one. So far: two emulators and one iQOO Z9 Turbo, see below.
 3. Safari, iPhone and iPad. The iOS project was created but never built.
 4. Sound has been measured, not listened to by a person.
 5. Difficulty and fun were judged by computer players and by eye. No person has played it yet.
@@ -100,10 +100,12 @@ Several emulator runs failed because of mistakes in the check script (wrong posi
 
 **Signing key, fixed.** Every GitHub build used to be signed with a new key, so a newer APK could not be installed over an older one. Now one permanent key signs them all, the build stops if the key is wrong, and the version number rises with every build. Tested with build 51792117664 in emulator run 51792350966 (25 of 25 on Android 16, 2 of 2 on Android 11): version 1 was updated to version 6 in the middle of a level, and the progress was still there. Builds from before the permanent key must be removed first.
 
-## Real phone: not done yet
+## Real phone: iQOO Z9 Turbo, 25 December 2026
+Build 6, installed by hand by Ariful Islam, who reports that it works. The points below without a result were not reported one by one. This phone is faster than the mid-range phone the speed target is meant for.
+
 | Test | Result |
 |---|---|
-| Install by hand, first start | |
+| Install by hand, first start | Works |
 | Drag and tap with a finger | |
 | Vibration | |
 | Sound and music on the phone speaker | |
@@ -112,4 +114,4 @@ Several emulator runs failed because of mistakes in the check script (wrong posi
 | Airplane mode | |
 | Turning the phone, notch, navigation bar | |
 | 20 minutes of play: heat, slowdown | |
-| Frame times during a flood (target 60 FPS) | |
+| Frame times during a flood (target 60 FPS) | Not measured: the phone could not be connected to adb |
