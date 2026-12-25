@@ -1,0 +1,52 @@
+{
+  "name": "ekul-okul",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ekul Okul: a turn-based river tactics game. One bank breaks, the other builds.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "levels": "node tools/build-levels.ts",
+    "check": "npm run build && npm run test && npm run test:e2e",
+    "art": "node tools/make-art.ts",
+    "build:test": "vite build --mode test --outDir dist-test",
+    "perf": "node tools/perf.ts",
+    "media": "node tools/make-media.ts",
+    "site": "npm run build && node tools/build-site.ts",
+    "single": "node tools/build-single.ts",
+    "android:sync": "npm run build && cap sync android",
+    "ios:sync": "npm run build && cap sync ios"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/preferences": "^9.0.3",
+    "@fontsource/atma": "^5.3.1",
+    "@fontsource/hind-siliguri": "^5.3.1"
+  },
+  "license": "MIT",
+  "author": "Ariful Islam",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ariful1slamArif/ekul-okul.git"
+  },
+  "homepage": "https://ariful1slamarif.github.io/ekul-okul/"
+}

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-test/
+_site/
+single/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+.env.local
+# signing keys never go into the repository
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+keystore.properties
