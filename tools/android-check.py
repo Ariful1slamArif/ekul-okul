@@ -60,7 +60,7 @@ check('installs', 'Success' in adb('install', '-r', APK))
 adb('logcat', '-c')
 t = start()
 if webview.split('.')[0].isdigit() and int(webview.split('.')[0]) < 99:
-    check('old WebView: a message in both languages instead of a blank screen', bool(find('Android System WebView', 40)) and bool(find('পুরোনো', 5))); shot('old-webview')
+    check('old WebView: a message in both languages instead of a blank screen', bool(find('could not start', 40)) and bool(find('খেলাটি চালু', 5))); shot('old-webview')
     print('RESULT:', 'all passed' if not failed else failed); sys.exit(1 if failed else 0)
 check('first start shows the menu', bool(find('Start', 60)), t); shot('1-menu')
 
@@ -73,7 +73,7 @@ for page, inside in PAGES.items():
 
 tap('Start'); check('first level opens', bool(find('Let the flood come'))); shot('2-level')
 # places on a 1080 by 2400 screen: the arrow beside the lesson, then the house in danger and a safe plot
-sh('input tap 967 1737'); time.sleep(1); sh('input swipe 549 1053 549 1337 900'); time.sleep(1)
+sh('input tap 967 1804'); time.sleep(1); sh('input swipe 549 1122 549 1408 900'); time.sleep(1)
 check('house dragged to safety with a finger', bool(find('Safe.', 8))); shot('3-moved')
 tap('Let the flood come'); time.sleep(9)
 tap('Let the flood come')

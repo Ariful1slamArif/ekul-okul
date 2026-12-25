@@ -217,7 +217,7 @@ export class Play {
   private say(): void {
     const s = this.state;
     const e = this.els;
-    const step = this.current();
+    const step = this.over ? undefined : this.current();
     e.say.classList.toggle('lesson', !!step && !this.busy);
     e.sayNext.hidden = !(step && step.until === 'tap') || this.busy;
     e.flood.classList.toggle('glow', step?.glow === 'flood' && !this.busy);

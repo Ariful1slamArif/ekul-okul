@@ -113,6 +113,15 @@ for (const id of ['1-6', '2-4', '3-4', '4-3', '5-4']) {
   });
 }
 
+test('losing the first level leaves no empty lesson box', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Start' }).click();
+  await page.locator('.saynext').click();
+  await letFlood(page);
+  await expect(page.getByRole('dialog')).toContainText('The river won');
+  await expect(page.locator('.say')).not.toHaveClass(/lesson/);
+});
+
 test('losing, going back a year, and starting again', async ({ page }) => {
   await open(page);
   await fast(page);
