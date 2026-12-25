@@ -15,9 +15,10 @@ jobs:
       - name: Get the newest test APK
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          id=$(gh run list --workflow android.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          gh run download "$id" -n ekul-okul-test-apk
-          sha256sum ekul-okul-test.apk
+          ids=$(gh run list --workflow android.yml --status success --limit 2 --json databaseId --jq '.[].databaseId')
+          gh run download "$(echo "$ids" | head -1)" -n ekul-okul-test-apk
+          gh run download "$(echo "$ids" | tail -1)" -n ekul-okul-test-apk -D other
+          sha256sum ekul-okul-test.apk other/ekul-okul-test.apk
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$tools/apksigner" verify --print-certs ekul-okul-test.apk | grep -E 'DN|SHA-256'
           "$tools/aapt" dump badging ekul-okul-test.apk | grep -E 'package:|dkVersion|uses-permission|native-code'
@@ -34,7 +35,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: false
-          script: python3 tools/android-check.py ekul-okul-test.apk out
+          script: python3 tools/android-check.py ekul-okul-test.apk out other/ekul-okul-test.apk
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: 'emulator-api-${{ matrix.api }}', path: out }

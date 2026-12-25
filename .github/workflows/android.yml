@@ -1,5 +1,5 @@
 name: Android test build
-# Makes a debug-signed APK that can be installed by hand. It is a test build, not a store build.
+# Makes a test APK that can be installed by hand, signed with the permanent key. It is not a store build.
 on:
   workflow_dispatch:
   push: { tags: ['v*'] }
@@ -17,9 +17,24 @@ jobs:
       - run: npm run android:sync
       - name: Install the Android platform the project asks for
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "platform-tools" > /dev/null || true
-      - run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Build and sign
         working-directory: android
+        env:
+          KEYSTORE_BASE64: '${{ secrets.ANDROID_KEYSTORE_BASE64 }}'
+          EKUL_KEYSTORE_PASSWORD: '${{ secrets.ANDROID_KEYSTORE_PASSWORD }}'
+          EKUL_KEYSTORE: '${{ runner.temp }}/ekul-okul.p12'
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo '::error::The signing secrets are missing'; exit 1; }
+          trap 'rm -f "$EKUL_KEYSTORE"' EXIT
+          echo "$KEYSTORE_BASE64" | base64 -d > "$EKUL_KEYSTORE"
+          chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - run: mv android/app/build/outputs/apk/debug/app-debug.apk ekul-okul-test.apk
+      - name: Refuse any other signing key, because players could not update
+        env: { EXPECTED: '52119158 6a6f158e 4da00f37 6e52d725 16654d48 86be925f c8deb013 d2292611' }
+        run: |
+          got=$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs ekul-okul-test.apk | sed -n 's/.*certificate SHA-256 digest: //p')
+          echo "signed with $got"
+          test "$got" = "${EXPECTED// /}"
       - uses: actions/upload-artifact@v7
         with: { name: ekul-okul-test-apk, path: ekul-okul-test.apk }
       - if: startsWith(github.ref, 'refs/tags/')

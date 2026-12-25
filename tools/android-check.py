@@ -1,10 +1,11 @@
 """Installs the test APK in a running Android emulator and uses it like a player: menus, a level, killing the app, no network, turning, large text.
-Usage: python3 tools/android-check.py ekul-okul-test.apk out/      (needs adb and one device)
+Usage: python3 tools/android-check.py ekul-okul-test.apk out/ [apk-of-another-build]      (needs adb and one device)
 An emulator says nothing about speed, touch feel, vibration or heat on a real phone."""
 import re, subprocess, sys, time
 from pathlib import Path
 
 APK, OUT = sys.argv[1], Path(sys.argv[2])
+OTHER = sys.argv[3] if len(sys.argv) > 3 else APK
 PKG = 'io.github.ariful1slamarif.ekulokul'
 OUT.mkdir(parents=True, exist_ok=True)
 failed = []
@@ -106,8 +107,8 @@ check('largest system text: level usable', bool(find('Let the flood come', 15)))
 sh(f'am force-stop {PKG}'); start(); find('Continue', 40); shot('9-large-text-menu')
 sh('settings put system font_scale 1.0')
 
-adb('install', '-r', APK); start()
-check('installed again over the old one: progress is there', bool(find('Continue', 40)))
+done = adb('install', '-r', OTHER); start()
+check('another build installed over this one: progress is there', 'Success' in done and bool(find('Continue', 40)), done[-160:])
 find('Continue'); key('KEYCODE_BACK'); time.sleep(2)
 check('Back on the menu leaves the app', PKG not in sh('dumpsys activity activities | grep -E "topResumed"'))
 log = adb('logcat', '-d'); (OUT / 'logcat.txt').write_text(log, encoding='utf8')

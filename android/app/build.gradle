@@ -22,7 +22,23 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // The permanent key lives outside the repository. Without it, a build gets the usual debug key of this computer.
+    def keyFile = System.getenv('EKUL_KEYSTORE')
+    if (keyFile) {
+        signingConfigs {
+            permanent {
+                storeFile file(keyFile)
+                storeType 'PKCS12'
+                storePassword System.getenv('EKUL_KEYSTORE_PASSWORD')
+                keyAlias 'ekul-okul'
+                keyPassword System.getenv('EKUL_KEYSTORE_PASSWORD')
+            }
+        }
+    }
     buildTypes {
+        debug {
+            if (keyFile) signingConfig signingConfigs.permanent
+        }
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
