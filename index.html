@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ekul Okul</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="description" content="A turn-based river tactics game from Bangladesh. One bank breaks, the other builds. Hold it, move away, or let the river work for you.">
+<meta name="theme-color" content="#17325c">
+<meta name="color-scheme" content="only light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+body { margin: 0; background: #17325c; }
+#splash { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; color: #fff7e2; font: 600 18px system-ui, sans-serif; background: #17325c; z-index: 50; }
+#splash img { width: 128px; height: 128px; animation: bob 1.6s ease-in-out infinite alternate; }
+@keyframes bob { to { transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { #splash img { animation: none; } }
+</style>
+</head>
+<body>
+<div id="splash"><img src="icon.svg" alt="Ekul Okul"><noscript>This game needs JavaScript.</noscript></div>
+<div id="app"></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
