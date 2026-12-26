@@ -26,7 +26,12 @@ def check(name, ok, detail=''):
     print(('PASS ' if ok else 'FAIL ') + name, detail, flush=True)
 
 
-time.sleep(2)
+for _ in range(90):  # a busy Mac takes a while to start the driver
+    try:
+        call('GET', '/status', timeout=5)
+        break
+    except OSError:
+        time.sleep(1)
 session = call('POST', '/session', {'capabilities': {'alwaysMatch': {
     'browserName': 'safari', 'platformName': 'iOS', 'safari:useSimulator': True, 'safari:deviceUDID': udid}}})
 S = '/session/' + session['sessionId']
