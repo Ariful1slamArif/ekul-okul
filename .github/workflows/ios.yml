@@ -1,9 +1,13 @@
 name: Check on iPhone (simulator)
 # Started by hand. Apple's simulator on GitHub's Macs: no Apple account, no signing, no payment.
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      app: { description: 'Also build and start the app', type: boolean, default: true }
 permissions: { contents: read }
 jobs:
   build:
+    if: inputs.app
     runs-on: xcode-27 # Capacitor 9 needs Xcode 27. These Macs can be scarce, so only the build runs here.
     timeout-minutes: 15
     steps:

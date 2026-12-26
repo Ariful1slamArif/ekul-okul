@@ -50,17 +50,21 @@ def shot(name):
     (out / (name + '.png')).write_bytes(base64.b64decode(call('GET', S + '/screenshot')))
 
 
-shift = [0, 0]  # where Safari's driver puts a finger, compared with the page's own coordinates
+way = 'plain'  # how a finger is sent to Safari; the first check finds the way that also lifts the finger
 
 
 def touch(points):
-    points = [(x - shift[0], y - shift[1]) for x, y in points]
-    steps = [{'type': 'pointerMove', 'duration': 0, 'x': round(points[0][0]), 'y': round(points[0][1])}, {'type': 'pointerDown', 'button': 0}]
-    for x, y in points[1:]:
-        steps.append({'type': 'pointerMove', 'duration': 120, 'x': round(x), 'y': round(y)})
-    steps += [{'type': 'pause', 'duration': 60}, {'type': 'pointerUp', 'button': 0}]
-    call('POST', S + '/actions', {'actions': [{'type': 'pointer', 'id': 'finger', 'parameters': {'pointerType': 'touch'}, 'actions': steps}]})
-    time.sleep(0.3)
+    at = [{'x': round(x), 'y': round(y), 'origin': 'viewport'} for x, y in points]
+    steps = [{'type': 'pointerMove', 'duration': 0, **at[0]}, {'type': 'pointerDown', 'button': 0}]
+    if way == 'still':
+        steps.append({'type': 'pointerMove', 'duration': 100, **at[0]})
+    steps += [{'type': 'pointerMove', 'duration': 120, **q} for q in at[1:]]
+    steps.append({'type': 'pointerUp', 'button': 0})
+    kind = 'mouse' if way == 'mouse' else 'touch'
+    call('POST', S + '/actions', {'actions': [{'type': 'pointer', 'id': 'finger-' + way, 'parameters': {'pointerType': kind}, 'actions': steps}]})
+    if way == 'release':
+        call('DELETE', S + '/actions')
+    time.sleep(0.4)
 
 
 def tap(find):
@@ -114,20 +118,31 @@ try:
     print('page:', js("return [navigator.userAgent, innerWidth, innerHeight, devicePixelRatio, 'vibrate' in navigator]"), flush=True)
     shot('safari-menu')
 
-    # which finger event may start sound? Three fresh sound contexts, one made in each event
+    # which finger event may start sound? A fresh sound context is made in each kind of event
     js('''window.__seen = []; window.__probe = {};
-          for (const e of ['pointerdown', 'pointerup', 'click']) addEventListener(e, v => {
-            __seen.push([e, Math.round(v.clientX), Math.round(v.clientY)]);
+          for (const e of ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'touchcancel', 'click']) addEventListener(e, v => {
+            const p = v.changedTouches ? v.changedTouches[0] : v;
+            __seen.push([e, v.pointerType || '', Math.round(p.clientX), Math.round(p.clientY)]);
             if (!__probe[e]) { __probe[e] = new AudioContext(); __probe[e].resume().catch(() => 0); } }, true)''')
-    touch([[200, 200]])
-    time.sleep(2)
-    seen = js('return __seen')
-    print('a finger at 200,200 arrives as', seen, flush=True)
+    good = None
+    for way in ['plain', 'still', 'release', 'mouse']:
+        js('__seen.length = 0')
+        touch([[200, 200]])
+        time.sleep(1.5)
+        seen = js('return __seen')
+        print(f'finger sent as "{way}" at 200,200 arrives as', seen, flush=True)
+        if any(e[0] == 'click' for e in seen):
+            good = way
+            break
+    if not good:
+        # last way: Safari's own "click this element"
+        e = js("return document.querySelector('.logo')")
+        call('POST', S + '/element/' + next(iter(e.values())) + '/click', {})
+        time.sleep(1.5)
+        print('element click arrives as', js('return __seen'), flush=True)
     print('sound made in each event:', js('return Object.fromEntries(Object.entries(__probe).map(([k, c]) => [k, c.state]))'), flush=True)
     js('for (const c of Object.values(__probe)) c.close()')
-    check('a tap arrives as a click', any(e[0] == 'click' for e in seen), seen)
-    if seen:
-        shift[:] = [seen[0][1] - 200, seen[0][2] - 200]
+    check('a tap arrives as a click', good, good)
 
     tap(button('Awards'))
     time.sleep(1)
