@@ -1,11 +1,11 @@
 name: Check on iPhone (simulator)
-# Started by hand. Apple's simulator on GitHub's Mac: no Apple account, no signing, no payment.
+# Started by hand. Apple's simulator on GitHub's Macs: no Apple account, no signing, no payment.
 on: workflow_dispatch
 permissions: { contents: read }
 jobs:
-  app:
-    runs-on: xcode-27
-    timeout-minutes: 30
+  build:
+    runs-on: xcode-27 # Capacitor 9 needs Xcode 27. These Macs can be scarce, so only the build runs here.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -15,39 +15,46 @@ jobs:
       - run: npx cap sync ios
       - name: Build without signing
         run: |
-          set -o pipefail
           xcodebuild -version
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build-ios CODE_SIGNING_ALLOWED=NO build > xcodebuild.log 2>&1 \
             || { grep -E 'error:|FAILED' xcodebuild.log; tail -40 xcodebuild.log; exit 1; }
           tail -2 xcodebuild.log
           grep -E 'warning:' xcodebuild.log | sort -u | head -20 || true
-      - name: Start it on an iPhone and an iPad
+          tar -C build-ios/Build/Products/Debug-iphonesimulator -czf App.tgz App.app
+      - uses: actions/upload-artifact@v7
+        with: { name: ios-simulator-app, path: App.tgz }
+  app:
+    needs: build
+    strategy: { fail-fast: false, matrix: { device: [iPhone, iPad] } }
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: ios-simulator-app }
+      - name: Start the app
+        timeout-minutes: 14
         run: |
-          APP=build-ios/Build/Products/Debug-iphonesimulator/App.app
+          tar -xzf App.tgz
           ID=io.github.ariful1slamarif.ekulokul
           mkdir -p shots
-          run() { # name, device, language
-            U=$(xcrun simctl list devices available | grep -F "    $2 (" | tail -1 | grep -oE '[0-9A-F-]{36}')
-            xcrun simctl bootstatus "$U" -b > /dev/null
-            xcrun simctl install "$U" "$APP"
-            xcrun simctl launch "$U" $ID -AppleLanguages "($3)"
+          U=$(bash tools/ios-simulator.sh ${{ matrix.device }})
+          xcrun simctl install "$U" App.app
+          for L in en bn; do
+            xcrun simctl launch "$U" $ID -AppleLanguages "($L)"
             sleep 25
-            xcrun simctl io "$U" screenshot "shots/app-$1.png"
+            xcrun simctl io "$U" screenshot "shots/${{ matrix.device }}-$L.png"
             # the app must still be running, not only have started
             xcrun simctl spawn "$U" launchctl list | grep $ID
             xcrun simctl terminate "$U" $ID
-          }
-          run iphone-en 'iPhone 17' en
-          run iphone-bn 'iPhone 17' bn
-          xcrun simctl shutdown all
-          run ipad-en 'iPad mini (A17 Pro)' en
+          done
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: ios-app, path: "shots\nxcodebuild.log" }
+        with: { name: 'ios-app-${{ matrix.device }}', path: shots }
   safari:
-    runs-on: xcode-27
-    timeout-minutes: 30
+    runs-on: macos-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -55,9 +62,9 @@ jobs:
       - run: npm ci
       - run: npm run build:test
       - name: Play in iPhone Safari
+        timeout-minutes: 18
         run: |
-          U=$(xcrun simctl list devices available | grep -F '    iPhone 17 (' | tail -1 | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl bootstatus "$U" -b | tail -1
+          U=$(bash tools/ios-simulator.sh iPhone)
           sudo safaridriver --enable
           npx vite preview --outDir dist-test --host 127.0.0.1 --port 4174 & sleep 3
           python3 tools/ios-safari-check.py "$U" http://127.0.0.1:4174/ shots
