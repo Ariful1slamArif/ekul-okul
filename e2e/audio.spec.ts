@@ -4,6 +4,7 @@ import { open, watch } from './helpers.ts';
 /** Nobody listens to a test, so it checks what can be measured: every sound is heard, ends, and does not clip. */
 test('every sound is audible, finite and does not clip', async ({ page }) => {
   await open(page);
+  test.skip(await page.evaluate(() => !('AudioContext' in window)), 'Playwright\'s WebKit for Windows has no Web Audio');
   const out = await page.evaluate(async () => {
     const { Kit, musicStep } = (window as any).__audio;
     const names = ['tap', 'bamboo', 'unbamboo', 'grass', 'dig', 'lift', 'drop', 'no', 'win', 'lose', 'star', 'award', 'rain', 'rainEnd', 'hold', 'break', 'splash', 'cut', 'lost', 'rice', 'silt', 'thunder'];
@@ -41,6 +42,7 @@ test('every sound is audible, finite and does not clip', async ({ page }) => {
 test('sound starts with the first tap and sleeps in the background', async ({ page }) => {
   const clean = watch(page);
   await open(page);
+  test.skip(await page.evaluate(() => !('AudioContext' in window)), 'Playwright\'s WebKit for Windows has no Web Audio');
   expect(await page.evaluate(() => (window as any).__app.sounds.ctx)).toBeNull();
   await page.getByRole('button', { name: 'Awards' }).click();
   await page.waitForFunction(() => (window as any).__app.sounds.ctx?.state === 'running');

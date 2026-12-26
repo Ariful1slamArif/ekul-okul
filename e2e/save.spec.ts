@@ -1,18 +1,20 @@
-import { chromium, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { BrowserType } from '@playwright/test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fast, hook, letFlood, level, open, perform, state, watch } from './helpers.ts';
 
-const launch = (dir: string) => chromium.launchPersistentContext(dir, {
+const launch = (type: BrowserType, dir: string) => type.launchPersistentContext(dir, {
   baseURL: 'http://localhost:4174/', viewport: { width: 390, height: 844 }, locale: 'en-US',
-  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+  ...(type.name() === 'chromium' && process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
 });
 
-test('progress is still there after the browser is fully closed and opened again', async () => {
+test('progress is still there after the browser is fully closed and opened again', async ({ playwright, browserName }) => {
+  const type = playwright[browserName];
   const dir = mkdtempSync(join(tmpdir(), 'ekul-'));
   try {
-    let ctx = await launch(dir);
+    let ctx = await launch(type, dir);
     let page = ctx.pages()[0]!;
     await open(page);
     await fast(page);
@@ -28,7 +30,7 @@ test('progress is still there after the browser is fully closed and opened again
     const awards = await hook(page, (a) => Object.keys(a.save.data.awards));
     await ctx.close();
 
-    ctx = await launch(dir);
+    ctx = await launch(type, dir);
     page = ctx.pages()[0]!;
     await open(page);
     expect(await hook(page, (a) => a.save.note)).toBe('ok');

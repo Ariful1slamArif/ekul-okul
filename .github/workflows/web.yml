@@ -16,7 +16,7 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: npm run test:e2e -- --project=chromium
       - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: test-results, path: test-results }
@@ -24,9 +24,22 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with: { path: _site }
+  # Safari's engine. On a Mac, because Playwright's WebKit for Windows has no Web Audio.
+  webkit:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx playwright install webkit
+      - run: npm run test:e2e -- --project=webkit
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with: { name: test-results-webkit, path: test-results }
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: test
+    needs: [test, webkit]
     runs-on: ubuntu-latest
     permissions: { pages: write, id-token: write }
     environment: { name: github-pages, url: '${{ steps.go.outputs.page_url }}' }

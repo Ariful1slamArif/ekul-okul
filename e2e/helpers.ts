@@ -14,7 +14,9 @@ export const hook = <T>(page: Page, fn: (app: Hook) => T): Promise<T> =>
 export function watch(page: Page): () => void {
   const bad: string[] = [];
   page.on('pageerror', (e) => bad.push('page error: ' + e.message));
-  page.on('console', (m) => { if (m.type() === 'error') bad.push('console: ' + m.text()); });
+  // Safari does not know this viewport key, says so, and ignores it. The key is there for Android.
+  const known = 'Viewport argument key "interactive-widget" not recognized and ignored.';
+  page.on('console', (m) => { if (m.type() === 'error' && m.text() !== known) bad.push('console: ' + m.text()); });
   page.on('request', (r) => { if (!/^(http:\/\/localhost:4174|data:|blob:)/.test(r.url())) bad.push('outside request: ' + r.url()); });
   return () => expect(bad).toEqual([]);
 }
