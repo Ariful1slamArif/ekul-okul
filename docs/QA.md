@@ -43,7 +43,7 @@ Start to menu: 0.3 s normal, 0.8 s at 4x, 1.2 s at 6x. Memory: 4.2 MB at the sta
 ## Not tested, or open
 1. Real Android phones, from a cheap one to a new one: speed, touch, vibration, back button, heat.
 2. More real phones, above all a cheap one. So far: two emulators and one iQOO Z9 Turbo, see below.
-3. Safari, iPhone and iPad. The iOS project was created but never built.
+3. A real iPhone or iPad: touch, sound, vibration, speed, heat. So far only simulators, see "iPhone and Safari" below.
 4. Sound has been measured, not listened to by a person.
 5. Difficulty and fun were judged by computer players and by eye. No person has played it yet.
 6. Bangla texts need a check by a native reader.
@@ -115,3 +115,22 @@ Build 6, installed by hand by Ariful Islam, who reports that it works. The point
 | Turning the phone, notch, navigation bar | |
 | 20 minutes of play: heat, slowdown | |
 | Frame times during a flood (target 60 FPS) | Not measured: the phone could not be connected to adb |
+
+## iPhone and Safari, 26 December 2026
+No real iPhone was used. **A simulator says nothing about speed, sound, vibration, heat or how touch feels.**
+
+| Test | Result |
+|---|---|
+| Browser tests in Safari's engine (Playwright WebKit 27.2) | 41 of 41 on a Mac, before the sound change. Since then they run on Linux before every publication. On Windows the 2 sound tests are skipped: WebKit there has no Web Audio |
+| iOS app, Xcode 27.1, not signed | Builds |
+| App on simulated iPhone 17 Pro and iPad Pro 13, iOS 26.5 | Closed and started three times each, English and Bangla: the menu was drawn every time. The app was not played, only started |
+| Safari 26.5 on a simulated iPhone 17 Pro, test build, run 51984612166 | 9 of 9: menu, Awards, level 1-1 and 2-4 with three stars, no scrolling or zooming, no script errors, progress after a reload, offline copy ready |
+
+In Safari the page itself sent the taps and drags. Apple's test driver puts a finger down in the right place, but the simulator never turned it into a tap.
+
+| Found | Fix |
+|---|---|
+| Sound was started only when a finger touches the screen. Safari allows it when the finger lifts. After a phone call Safari calls the sound "interrupted", and the game did not wake it | Sound now also starts when the finger lifts, and wakes from every state. **Not confirmed on an iPhone:** in the simulator sound stayed off for every kind of touch |
+| Publishing waited for a free Mac on GitHub and was cancelled | Safari's engine is tested on Linux; the Mac checks are started by hand |
+
+One iPad picture was blank after 25 seconds. The longer check showed a slow simulator: the first start took up to two minutes there, and the menu always came.

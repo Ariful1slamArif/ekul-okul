@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- iPhone: sound starts when the finger lifts and wakes up after an interruption. Not yet confirmed on a real iPhone.
+- Browser tests also run in Safari's engine. The iOS app builds and starts in a simulator.
+
 ## 1.0.0 (25 December 2026)
 - 30 campaign levels on five rivers, each with a stored three-star solution that the tests replay.
 - Endless mode with ten boons, and a daily river that is the same for everyone.

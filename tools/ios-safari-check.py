@@ -177,7 +177,7 @@ try:
     if finger:
         check('sound runs in the level', sound == 'running', sound)
     stars = play('1-1')
-    check('level 1-1 played by finger: three stars', stars == [True] * 3, stars)
+    check('level 1-1 won: three stars', stars == [True] * 3, stars)
     shot('safari-win')
 
     js('''const a = window.__app; for (const i of [1, 2]) for (let j = 1; j <= 6; j++) if (i < 2 || j < 4)

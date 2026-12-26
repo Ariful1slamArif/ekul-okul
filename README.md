@@ -40,7 +40,7 @@ npm run test:e2e     # plays the built game in a real browser
 | `npm run android:sync`, `npm run ios:sync` | copy the build into the native projects |
 
 **Android:** open `android/` in Android Studio 2026.1.4 or newer, or run the "Android test build" workflow on GitHub.
-**iOS:** needs a Mac with Xcode 27. Open `ios/App/App.xcodeproj`.
+**iOS:** needs a Mac with Xcode 27. Open `ios/App/App.xcodeproj`, or run the "Check on iPhone (simulator)" workflow on GitHub.
 
 ## How it is built
 TypeScript, Canvas 2D and Vite, with no game engine and no runtime libraries except Capacitor for the phone apps. The code of the web version is about 55 KB compressed, plus fonts. All pictures and sounds are drawn or synthesised in code.
@@ -56,7 +56,7 @@ TypeScript, Canvas 2D and Vite, with no game engine and no runtime libraries exc
 Design, research and test reports: [docs/GDD.md](docs/GDD.md), [docs/RESEARCH.md](docs/RESEARCH.md), [docs/QA.md](docs/QA.md), [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
 ## Known limits
-- The Android app was tried in emulators and on one phone (iQOO Z9 Turbo). Speed on phones is not measured. Safari is not tested. The app needs Android 8 and an up-to-date Android System WebView (99 or newer). See [docs/QA.md](docs/QA.md) for what was tested and how.
+- The Android app was tried in emulators and on one phone (iQOO Z9 Turbo). Speed on phones is not measured. Safari and the iOS app were tried in simulators only, not on a real iPhone; sound on iPhone is not confirmed. The app needs Android 8 and an up-to-date Android System WebView (99 or newer). See [docs/QA.md](docs/QA.md) for what was tested and how.
 - Difficulty was tuned with computer players, not yet with people.
 - Progress stays on one device. There is no cloud save.
 
