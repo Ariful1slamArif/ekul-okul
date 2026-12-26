@@ -41,14 +41,25 @@ jobs:
           mkdir -p shots
           U=$(bash tools/ios-simulator.sh ${{ matrix.device }})
           xcrun simctl install "$U" App.app
-          for L in en bn; do
-            xcrun simctl launch "$U" $ID -AppleLanguages "($L)"
-            sleep 25
-            xcrun simctl io "$U" screenshot "shots/${{ matrix.device }}-$L.png"
-            # the app must still be running, not only have started
+          xcrun simctl spawn "$U" log stream --style compact --predicate 'process == "App" OR (process CONTAINS "WebContent" AND messageType >= 16)' > shots/log.txt 2>&1 &
+          # closed and started again three times; a picture every 10 seconds until the game is drawn
+          N=0; BLANK=0
+          for L in en bn bn; do
+            N=$((N+1)); DRAWN=no
+            xcrun simctl launch "$U" $ID -AppleLanguages "($L)"; FROM=$SECONDS
+            for I in 1 2 3 4 5 6 7 8 9; do
+              sleep 10
+              F="shots/${{ matrix.device }}-$N-$L.png"
+              xcrun simctl io "$U" screenshot "$F" 2> /dev/null
+              # a blank page compresses to almost nothing, the drawn menu does not
+              if [ "$(stat -f %z "$F")" -gt 400000 ]; then DRAWN=yes; break; fi
+            done
+            echo "start $N ($L): drawn=$DRAWN after about $((SECONDS-FROM)) s, picture $(stat -f %z "$F") bytes"
+            [ $DRAWN = yes ] || BLANK=1
             xcrun simctl spawn "$U" launchctl list | grep $ID
-            xcrun simctl terminate "$U" $ID
+            xcrun simctl terminate "$U" $ID; sleep 2
           done
+          exit $BLANK
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: 'ios-app-${{ matrix.device }}', path: shots }

@@ -50,7 +50,11 @@ def shot(name):
     (out / (name + '.png')).write_bytes(base64.b64decode(call('GET', S + '/screenshot')))
 
 
+shift = [0, 0]  # where Safari's driver puts a finger, compared with the page's own coordinates
+
+
 def touch(points):
+    points = [(x - shift[0], y - shift[1]) for x, y in points]
     steps = [{'type': 'pointerMove', 'duration': 0, 'x': round(points[0][0]), 'y': round(points[0][1])}, {'type': 'pointerDown', 'button': 0}]
     for x, y in points[1:]:
         steps.append({'type': 'pointerMove', 'duration': 120, 'x': round(x), 'y': round(y)})
@@ -110,10 +114,26 @@ try:
     print('page:', js("return [navigator.userAgent, innerWidth, innerHeight, devicePixelRatio, 'vibrate' in navigator]"), flush=True)
     shot('safari-menu')
 
+    # which finger event may start sound? Three fresh sound contexts, one made in each event
+    js('''window.__seen = []; window.__probe = {};
+          for (const e of ['pointerdown', 'pointerup', 'click']) addEventListener(e, v => {
+            __seen.push([e, Math.round(v.clientX), Math.round(v.clientY)]);
+            if (!__probe[e]) { __probe[e] = new AudioContext(); __probe[e].resume().catch(() => 0); } }, true)''')
+    touch([[200, 200]])
+    time.sleep(2)
+    seen = js('return __seen')
+    print('a finger at 200,200 arrives as', seen, flush=True)
+    print('sound made in each event:', js('return Object.fromEntries(Object.entries(__probe).map(([k, c]) => [k, c.state]))'), flush=True)
+    js('for (const c of Object.values(__probe)) c.close()')
+    check('a tap arrives as a click', any(e[0] == 'click' for e in seen), seen)
+    if seen:
+        shift[:] = [seen[0][1] - 200, seen[0][2] - 200]
+
     tap(button('Awards'))
     time.sleep(1)
     sound = js('return (window.__app.sounds.ctx || {}).state')
-    check('sound runs after the first tap', sound == 'running', sound)
+    check('a tap opens Awards', js("return !!document.querySelector('.awards')"))
+    check('sound runs after the first taps', sound == 'running', sound)
     js("window.__app.back()")
     until("document.querySelector('.menu')")
 

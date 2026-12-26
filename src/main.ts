@@ -50,7 +50,8 @@ async function boot(): Promise<void> {
   const app = new App(root, save, sounds);
 
   const unlock = () => sounds.unlock();
-  window.addEventListener('pointerdown', unlock, { passive: true });
+  // iPhones allow sound when the finger lifts, not when it touches
+  for (const e of ['pointerdown', 'pointerup', 'click']) window.addEventListener(e, unlock, { passive: true, capture: true });
   window.addEventListener('keydown', unlock);
 
   const vis = () => (document.hidden ? app.sleep() : app.wake());

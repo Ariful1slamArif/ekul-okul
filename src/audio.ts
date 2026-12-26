@@ -200,10 +200,10 @@ export class Sounds {
   buzzOn = true;
   buzzer: ((ms: number) => void) | null = null;
 
-  /** Browsers allow sound only after a tap, so this is called from the first one. */
+  /** Browsers allow sound only after a tap, so this is called from every one. On iPhones a call or another app leaves the sound "interrupted". */
   unlock(): void {
     if (this.ctx) {
-      if (this.ctx.state === 'suspended' && !document.hidden) void this.ctx.resume();
+      if (this.ctx.state !== 'running' && !document.hidden) this.ctx.resume().catch(() => undefined);
       return;
     }
     try {
@@ -246,12 +246,14 @@ export class Sounds {
   sleep(): void {
     clearInterval(this.timer);
     this.timer = undefined;
-    if (this.ctx?.state === 'running') void this.ctx.suspend();
+    if (this.ctx?.state === 'running') this.ctx.suspend().catch(() => undefined);
   }
 
   wake(): void {
     if (!this.ctx) return;
-    void this.ctx.resume().then(() => { if (this.musicOn && this.timer === undefined) this.run(); });
+    // the music clock starts at once and stays silent until the sound runs: on iPhones that can take the next tap
+    if (this.musicOn && this.timer === undefined) this.run();
+    this.ctx.resume().catch(() => undefined);
   }
 
   startMusic(chapter: number): void {
